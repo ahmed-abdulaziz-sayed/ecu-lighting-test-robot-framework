@@ -3,7 +3,7 @@ Documentation     Diagnostic services on the simulated lighting ECU:
 ...               0x22 read, 0x2E write, 0x2F IO control, 0x31 routine control, and negative responses.
 Library           ../libraries/EcuLibrary.py
 Test Teardown     Switch To Default Session
-Test Tags         diagnostics
+Test Tags         diagnostics    regression
 
 *** Test Cases ***
 Read Software Version (0x22)
