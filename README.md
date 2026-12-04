@@ -4,7 +4,7 @@
 
 Robot Framework suites that switch lamp loads on and off and exercise diagnostic services on a small simulated lighting control unit. Everything runs on a clean machine, no hardware needed.
 
-## What it covers
+## What it covers (52 tests)
 - **Lamp loads:** high beam (HB), low beam (LB), daytime running light (DRL), position light (PL), turn indicator (TI), stop/rear position (SRP) and corner light (CL). Each one is forced on and off and checked by reading its status back. Isolation between lamps and release of forced outputs are checked too.
 - **Diagnostics (UDS style):**
   - `0x22` ReadDataByIdentifier
@@ -20,7 +20,9 @@ libraries/EcuLibrary.py     keyword library: the 'page object' for the ECU sessi
 libraries/FailureListener.py  Robot listener: writes the request/response transcript of a failed test
 tests/lamp_loads.robot      lamp switching and checking
 tests/diagnostics.robot     service-level and negative-response tests
-tests/data_driven.robot     template tests: each table row is one case (lamps, DRL values, wrong-session services)
+tests/negative_responses.robot  malformed requests: wrong length, unknown identifier, unsupported option or subfunction
+tests/sessions.robot        session handling: default vs extended, tester present, what a session change releases
+tests/data_driven.robot     template tests: each table row is one case (lamps, lamp status DIDs, DRL values, wrong-session services)
 pyproject.toml              ruff settings
 requirements*.txt           pinned dependencies
 Makefile                    install, test, smoke, negative, lint, format
