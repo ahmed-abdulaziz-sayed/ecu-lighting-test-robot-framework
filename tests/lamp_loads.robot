@@ -3,7 +3,7 @@ Documentation     Switch each lamp load on and off through IO control and check 
 Library           ../libraries/EcuLibrary.py
 Test Setup        Switch To Extended Session
 Test Teardown     Switch To Default Session
-Test Tags         lamps
+Test Tags         lamps    regression
 
 *** Variables ***
 @{LAMPS}          HB    LB    DRL    PL    TI    SRP    CL
