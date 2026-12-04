@@ -1,15 +1,30 @@
 name: robot-tests
 on: [push, pull_request]
 jobs:
-  test:
+  lint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - run: make lint
+  test:
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
       - run: pip install -r requirements.txt
-      - run: robot --pythonpath . --outputdir results tests
+      - name: Smoke tests
+        run: robot --pythonpath . --listener libraries.FailureListener --outputdir results/smoke -i smoke tests
+      - name: Full run
+        run: robot --pythonpath . --listener libraries.FailureListener --outputdir results/full tests
       - uses: actions/upload-artifact@v4
         if: always()
         with:
