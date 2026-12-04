@@ -33,7 +33,29 @@ Service Is Refused In Default Session    [Template]    Request Is Refused In Def
     2F 30 01 03 01   # IO control
     31 01 FF 00      # routine control
 
+DRL Level Boundary Values Are Accepted    [Template]    DRL Level Round Trip
+    [Tags]    diagnostics    regression    positive
+    1
+    99
+
+Lamp Status Identifier Reports The Forced State    [Template]    Forced Lamp Reports On Via Status Did
+    [Tags]    lamps    diagnostics    regression    positive
+    HB     0x2001
+    LB     0x2002
+    DRL    0x2003
+    PL     0x2004
+    TI     0x2005
+    SRP    0x2006
+    CL     0x2007
+
 *** Keywords ***
+Forced Lamp Reports On Via Status Did
+    [Arguments]    ${lamp}    ${status_did}
+    Switch To Extended Session
+    Force Lamp ${lamp} On
+    ${data}=    Read Did    ${status_did}
+    Should Be Equal As Integers    ${data}[0]    1
+
 Lamp Round Trip
     [Arguments]    ${lamp}
     Switch To Extended Session
