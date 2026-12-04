@@ -13,10 +13,10 @@ LAMPS = ["HB", "LB", "DRL", "PL", "TI", "SRP", "CL"]
 # HB high beam, LB low beam, DRL daytime running light, PL position light,
 # TI turn indicator, SRP stop/rear position, CL corner light.
 
-LAMP_STATE_DID = {0x2001 + i: name for i, name in enumerate(LAMPS)}      # read only
-LAMP_IO_DID = {0x3001 + i: name for i, name in enumerate(LAMPS)}         # IO control
-DID_SW_VERSION = 0x2100                                                   # read only
-DID_DRL_LEVEL = 0x2200                                                    # read/write, 0..100
+LAMP_STATE_DID = {0x2001 + i: name for i, name in enumerate(LAMPS)}  # read only
+LAMP_IO_DID = {0x3001 + i: name for i, name in enumerate(LAMPS)}  # IO control
+DID_SW_VERSION = 0x2100  # read only
+DID_DRL_LEVEL = 0x2200  # read/write, 0..100
 ROUTINE_LAMP_SELF_TEST = 0xFF00
 
 NRC_SERVICE_NOT_SUPPORTED = 0x11
@@ -33,8 +33,8 @@ class SimulatedEcu:
 
     def reset(self):
         self.session = 0x01
-        self.lamp_state = {name: 0 for name in LAMPS}   # what the ECU itself drives
-        self.forced = {}                                  # lamp -> forced state (IO control)
+        self.lamp_state = {name: 0 for name in LAMPS}  # what the ECU itself drives
+        self.forced = {}  # lamp -> forced state (IO control)
         self.drl_level = 50
         self.self_test_result = None
 
@@ -75,7 +75,7 @@ class SimulatedEcu:
         if req[1] not in (0x01, 0x03):
             return self._negative(0x10, NRC_SUBFUNCTION_NOT_SUPPORTED)
         self.session = req[1]
-        if self.session == 0x01:          # back to default: release all forced outputs
+        if self.session == 0x01:  # back to default: release all forced outputs
             self.forced.clear()
         return bytes([0x50, req[1], 0x00, 0x32, 0x01, 0xF4])
 
@@ -125,10 +125,10 @@ class SimulatedEcu:
         if did not in LAMP_IO_DID:
             return self._negative(0x2F, NRC_REQUEST_OUT_OF_RANGE)
         lamp = LAMP_IO_DID[did]
-        if option == 0x00:                                   # return control to ECU
+        if option == 0x00:  # return control to ECU
             self.forced.pop(lamp, None)
             return bytes([0x6F, req[1], req[2], 0x00])
-        if option == 0x03:                                   # short term adjustment
+        if option == 0x03:  # short term adjustment
             if len(req) != 5:
                 return self._negative(0x2F, NRC_INCORRECT_LENGTH)
             if req[4] not in (0, 1):
@@ -149,9 +149,9 @@ class SimulatedEcu:
         if rid != ROUTINE_LAMP_SELF_TEST:
             return self._negative(0x31, NRC_REQUEST_OUT_OF_RANGE)
         if sub == 0x01:
-            if self.forced:                      # cannot self-test while outputs are forced
+            if self.forced:  # cannot self-test while outputs are forced
                 return self._negative(0x31, NRC_CONDITIONS_NOT_CORRECT)
-            self.self_test_result = 0x00         # 0x00 = all lamp circuits OK
+            self.self_test_result = 0x00  # 0x00 = all lamp circuits OK
             return bytes([0x71, 0x01, req[2], req[3], self.self_test_result])
         if sub == 0x02:
             return bytes([0x71, 0x02, req[2], req[3]])
