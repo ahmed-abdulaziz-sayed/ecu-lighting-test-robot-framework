@@ -51,3 +51,25 @@ Leaving Extended Session Releases Forced Lamps
     Force Lamp TI On
     Switch To Default Session
     Lamp TI Should Be Off
+
+Forcing A Lamp Off Overrides A Forced On
+    Force Lamp HB On
+    Lamp HB Should Be On
+    Force Lamp HB Off
+    Lamp HB Should Be Off
+
+Forcing The Same State Twice Keeps The Lamp Stable
+    Force Lamp SRP On
+    Force Lamp SRP On
+    Lamp SRP Should Be On
+
+Releasing A Lamp That Was Never Forced Leaves It Off
+    Release Lamp CL
+    Lamp CL Should Be Off
+
+A Lamp Keeps Its Forced State While Another Is Changed
+    Force Lamp PL On
+    Force Lamp TI On
+    Lamp PL Should Be On
+    Release Lamp TI
+    Lamp PL Should Be On
