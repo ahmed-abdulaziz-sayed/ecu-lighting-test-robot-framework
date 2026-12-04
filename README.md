@@ -16,21 +16,34 @@ Robot Framework suites that switch lamp loads on and off and exercise diagnostic
 ## Structure
 ```
 ecu_sim/simulated_ecu.py    the simulated ECU: pure Python, answers raw request bytes
-libraries/EcuLibrary.py     keyword library: the 'page object' for the ECU session
+libraries/EcuLibrary.py     keyword library: the 'page object' for the ECU session, records a transcript
+libraries/FailureListener.py  Robot listener: writes the request/response transcript of a failed test
 tests/lamp_loads.robot      lamp switching and checking
 tests/diagnostics.robot     service-level and negative-response tests
-.github/workflows/          CI
+tests/data_driven.robot     template tests: each table row is one case (lamps, DRL values, wrong-session services)
+pyproject.toml              ruff settings
+requirements*.txt           pinned dependencies
+Makefile                    install, test, smoke, negative, lint, format
+.github/workflows/          CI: lint job (ruff plus a Robot dry run), then smoke and full test run
 ```
 Tests only use keywords such as `Force Lamp HB On` and `Lamp HB Should Be On`. The raw bytes live in one place (`EcuLibrary._send`). To run the same suites against a real bench, replace that transport and keep the keywords.
 
+Tags: `smoke`, `lamps`, `diagnostics`, `regression`, `negative`, `positive`.
+
 ## Run it
+Needs Python 3.10+.
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-robot --pythonpath . --outputdir results tests          # everything
-robot --pythonpath . --outputdir results -i smoke tests # smoke subset
+make install
+make test        # everything
+make smoke       # smoke subset
+make negative    # negative-response cases
+make lint        # ruff and a Robot dry run (syntax and keyword check)
 ```
-Open `results/report.html` for the report.
+Open `results/report.html` for the report and `results/log.html` for the step-by-step log.
+
+## Reporting and failure evidence
+Robot's own `report.html` and `log.html` are written to `results/`. When a test fails, the listener also writes the full request and response bytes of that test to `results/failure-dumps/`. CI uploads the whole `results/` folder on every run.
 
 ## Notes
 - All identifiers are invented and illustrative: lamp status DIDs `0x2001`-`0x2007`, IO control DIDs `0x3001`-`0x3007`, DRL level `0x2200`, software version `0x2100`, routine `0xFF00`.
