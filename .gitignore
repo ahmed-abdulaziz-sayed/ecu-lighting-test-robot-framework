@@ -1,6 +1,7 @@
 __pycache__/
 .venv/
+results/
 output.xml
 log.html
 report.html
-results/
+.ruff_cache/
