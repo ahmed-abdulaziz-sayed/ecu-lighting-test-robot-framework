@@ -3,6 +3,9 @@
 Tests talk to the ECU only through these keywords. To point the suites at a real
 test bench, replace the transport in `_send` and keep the keywords unchanged.
 """
+
+from __future__ import annotations
+
 from robot.api.deco import keyword, library
 
 from ecu_sim.simulated_ecu import (
@@ -28,16 +31,20 @@ class EcuLibrary:
     def __init__(self):
         self._ecu = SimulatedEcu()
         self.last_response = b""
+        self.transcript: list[str] = []
 
     # -- transport -------------------------------------------------------
     def _send(self, *request: int) -> bytes:
         self.last_response = self._ecu.handle(bytes(request))
+        self.transcript.append(f"-> {_hex(bytes(request))}   <- {_hex(self.last_response)}")
         return self.last_response
 
     def _positive(self, *request: int) -> bytes:
         response = self._send(*request)
         if response[0] == 0x7F:
-            raise AssertionError(f"Expected positive response to {_hex(bytes(request))}, got {_hex(response)}")
+            raise AssertionError(
+                f"Expected positive response to {_hex(bytes(request))}, got {_hex(response)}"
+            )
         return response
 
     # -- session ---------------------------------------------------------
